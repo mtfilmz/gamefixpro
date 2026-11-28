@@ -50,6 +50,7 @@ jobs:
       VITE_SUPABASE_URL: https://emaukmpwvmddmwkfoffk.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_oNUnnAakI5F_GPJRO0-uIw_eC482aNK
       VITE_SUPABASE_PROJECT_ID: emaukmpwvmddmwkfoffk
+      VITE_APP_VERSION: ${{ needs.esperar.outputs.version }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
@@ -151,6 +152,8 @@ jobs:
       VITE_SUPABASE_URL: https://emaukmpwvmddmwkfoffk.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_oNUnnAakI5F_GPJRO0-uIw_eC482aNK
       VITE_SUPABASE_PROJECT_ID: emaukmpwvmddmwkfoffk
+      # Versión que la app muestra en Ajustes y usa para detectar actualizaciones
+      VITE_APP_VERSION: ${{ needs.esperar.outputs.version }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4

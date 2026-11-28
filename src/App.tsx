@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
+import { useAppUpdater, UpdateBanner } from "@/components/AppUpdater";
 import Index from "./pages/Index.tsx";
 import Auth from "./pages/Auth.tsx";
 import NotFound from "./pages/NotFound.tsx";
@@ -63,8 +64,12 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 const AppRoutes = () => {
   const { user } = useAuth();
+  const { showBanner, updateInfo, dismiss } = useAppUpdater();
   return (
     <>
+      {showBanner && updateInfo && (
+        <UpdateBanner info={updateInfo} onDismiss={dismiss} />
+      )}
       <BackButtonGuard isAuthenticated={!!user} />
       <Routes>
         <Route path="/auth" element={<Auth />} />

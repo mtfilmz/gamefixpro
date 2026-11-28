@@ -34,6 +34,7 @@ import UserRolesPanel from "@/components/UserRolesPanel";
 import GoogleDriveConnectButton from "@/components/GoogleDriveConnectButton";
 import FinanceAccountConnection from "@/components/FinanceAccountConnection";
 import TechRepairClientConnection from "@/components/TechRepairClientConnection";
+import { UpdateSettings } from "@/components/AppUpdater";
 
 const TEMAS = [
   {
@@ -600,6 +601,8 @@ const ConfigPanel = ({ repairs = [], onDeleteRepairs, onOpenActividad }: ConfigP
               items={config.accesoriosPreset}
               onChange={(accesoriosPreset) => update({ accesoriosPreset })}
             />
+
+            <UpdateSettings />
 
             {/* Data Management Section */}
             <div className="border border-border rounded-xl overflow-hidden">
