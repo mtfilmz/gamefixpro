@@ -16,6 +16,8 @@ jobs:
   deploy:
     name: Deploy funciones
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
     steps:
       - name: Bajar código
         uses: actions/checkout@v4
@@ -25,32 +27,11 @@ jobs:
         with:
           version: latest
 
-      - name: Deploy sync-repair-payment
-        run: supabase functions deploy sync-repair-payment --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-
-      - name: Deploy link-finance-account
-        run: supabase functions deploy link-finance-account --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-
-      - name: Deploy admin-users
-        run: supabase functions deploy admin-users --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-
-      - name: Deploy delete-repairs
-        run: supabase functions deploy delete-repairs --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-
-      - name: Deploy public-repair-status
-        run: supabase functions deploy public-repair-status --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-
-      - name: Deploy tech-repair-clients
-        run: supabase functions deploy tech-repair-clients --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - name: Deploy todas las funciones
+        run: |
+          supabase functions deploy sync-repair-payment --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --yes
+          supabase functions deploy link-finance-account --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --yes
+          supabase functions deploy admin-users --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --yes
+          supabase functions deploy delete-repairs --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --yes
+          supabase functions deploy public-repair-status --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --yes
+          supabase functions deploy tech-repair-clients --project-ref ${{ secrets.SUPABASE_PROJECT_REF }} --yes
