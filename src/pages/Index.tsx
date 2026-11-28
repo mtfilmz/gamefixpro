@@ -32,6 +32,7 @@ const Index = () => {
   const [qrRepair, setQrRepair] = useState<Repair | null>(null);
   const [statusRepair, setStatusRepair] = useState<Repair | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [filterDate, setFilterDate] = useState("");
   const [detailRepair, setDetailRepair] = useState<Repair | null>(null);
   const [deleteIds, setDeleteIds] = useState<string[]>([]);
   const requestDelete = (repair: Repair) => {
@@ -181,8 +182,29 @@ const Index = () => {
                   placeholder="ID, cliente, teléfono, consola, número de serie..."
                   className="w-full bg-input border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary text-base min-h-[44px]"
                 />
-                {searchQuery && (
-                  <p className="text-xs text-muted-foreground mt-2">Mostrando resultados para "{searchQuery}"</p>
+                <div className="mt-3 flex items-center gap-2">
+                  <label className="text-xs text-muted-foreground font-bold uppercase tracking-wide whitespace-nowrap">
+                    Filtrar por fecha
+                  </label>
+                  <input
+                    type="date"
+                    value={filterDate}
+                    onChange={(e) => setFilterDate(e.target.value)}
+                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary text-sm min-h-[40px]"
+                  />
+                  {filterDate && (
+                    <button
+                      onClick={() => setFilterDate("")}
+                      className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded border border-border"
+                    >
+                      ✕ Limpiar
+                    </button>
+                  )}
+                </div>
+                {(searchQuery || filterDate) && (
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {filterDate && `Fecha: ${filterDate}`}{filterDate && searchQuery && " · "}{searchQuery && `Búsqueda: "${searchQuery}"`}
+                  </p>
                 )}
               </div>
               <RepairTable
@@ -194,7 +216,8 @@ const Index = () => {
                 filterEstado={filterEstado}
                 onFilterChange={setFilterEstado}
                 searchQuery={searchQuery}
-                title={searchQuery ? "RESULTADOS" : "ÓRDENES"}
+                filterDate={filterDate}
+                title={filterDate || searchQuery ? "RESULTADOS" : "ÓRDENES"}
                 onDetails={setDetailRepair}
                 onDelete={requestDelete}
               />

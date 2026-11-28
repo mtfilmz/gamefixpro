@@ -16,6 +16,7 @@ interface RepairTableProps {
   filterEstado: EstadoReparacion | "TODOS";
   onFilterChange: (f: EstadoReparacion | "TODOS") => void;
   searchQuery?: string;
+  filterDate?: string;
   title?: string;
 }
 
@@ -81,19 +82,26 @@ const RepairTable = ({
   filterEstado,
   onFilterChange,
   searchQuery = "",
+  filterDate = "",
   title = "HISTORIAL DE EQUIPOS",
 }: RepairTableProps) => {
   const finTrack = useFinTrackStates(repairs.length);
   const byEstado = filterEstado === "TODOS" ? repairs : repairs.filter((r) => r.estado === filterEstado);
+  const byDate = filterDate
+    ? byEstado.filter((r) => {
+        const d = (r.createdAt || r.fecha || "").slice(0, 10);
+        return d === filterDate;
+      })
+    : byEstado;
   const q = searchQuery.trim().toLowerCase();
   const filtered = (
     q
-      ? byEstado.filter((r) =>
+      ? byDate.filter((r) =>
           [r.id, r.cliente, r.telefono, r.consola, r.marca, r.numeroSerie, ...(r.problemas || [])]
             .filter(Boolean)
             .some((v) => String(v).toLowerCase().includes(q)),
         )
-      : byEstado
+      : byDate
   )
     .slice()
     .sort(newestFirst);
