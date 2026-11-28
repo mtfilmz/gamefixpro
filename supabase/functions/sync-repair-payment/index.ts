@@ -30,7 +30,7 @@ Deno.serve(async req => {
     const { data: link, error: linkError } = await db.from("finance_account_links").select("binding_id,destination_user_id").eq("user_id", userId).eq("enabled", true).maybeSingle();
     if (linkError) throw linkError;
     const receiverUrl = Deno.env.get("BALANS_PAYMENT_RECEIVER_URL");
-    const sharedSecret = Deno.env.get("BALANS_PAYMENT_SHARED_SECRET");
+    const sharedSecret = Deno.env.get("GAMING_FIX_PAYMENT_SECRET");
     if (!link || !receiverUrl || !sharedSecret) return await pending("Falta preparar la recepción y vincular tu cuenta de Balans Board");
     const url = new URL(receiverUrl);
     if (url.protocol !== "https:") return await pending("La conexión privada necesita una dirección HTTPS válida");

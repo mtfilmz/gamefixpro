@@ -23,7 +23,7 @@ Deno.serve(async req => {
     const { data: existing, error: readError } = await db.from("finance_account_links").select("binding_id,enabled").eq("user_id", userId).maybeSingle();
     if (readError) throw readError;
     const linkUrl = Deno.env.get("BALANS_FINANCE_LINK_URL");
-    const secret = Deno.env.get("BALANS_PAYMENT_SHARED_SECRET");
+    const secret = Deno.env.get("GAMING_FIX_PAYMENT_SECRET");
     const configured = Boolean(linkUrl && secret && Deno.env.get("BALANS_PAYMENT_RECEIVER_URL"));
     if (input.data.action === "status") return reply({ connected: Boolean(existing?.enabled), configured });
     if (existing) return reply({ error: "Esta cuenta ya tiene un vínculo registrado; no se reemplazó" }, 409);
