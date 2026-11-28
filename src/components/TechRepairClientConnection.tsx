@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Users, Link2, Unlink, RefreshCw, ExternalLink } from "lucide-react";
+import { Users, Link2, Unlink, RefreshCw } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { invokeAuthenticatedFunction } from "@/lib/authenticated-function";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,6 @@ export default function TechRepairClientConnection() {
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {connected && <label className="flex items-center justify-between gap-3 text-sm">Recibir clientes de COBRO<Switch aria-label="Recibir clientes de COBRO" checked={receiveEnabled} disabled={busy} onCheckedChange={value => void call("receive_permission", value)} /></label>}
     {code && <div className="space-y-1"><p className="text-sm">Código de vinculación · vence a las {new Date(expires).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" })}</p><input aria-label="Código de conexión de clientes" value={code} readOnly autoComplete="off" className="w-full bg-input border border-border rounded-md p-2 font-mono text-sm" /></div>}
-    <div className="flex flex-wrap gap-2"><Button disabled={busy || !loaded || !configured || connected} onClick={() => void call("create")}><Link2 className="h-4 w-4" />Generar código de clientes</Button>{connected && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("¿Desconectar el acceso de COBRO a tus clientes? Los clientes y los pagos se conservarán.")) void call("disconnect"); }}><Unlink className="h-4 w-4" />Desconectar clientes</Button>}<Button variant="outline" asChild><a href="https://pocket-tech-quote-craft.lovable.app/ajustes" target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" />Abrir COBRO</a></Button></div>
+    <div className="flex flex-wrap gap-2"><Button disabled={busy || !loaded || !configured || connected} onClick={() => void call("create")}><Link2 className="h-4 w-4" />Generar código de clientes</Button>{connected && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm("¿Desconectar el acceso de COBRO a tus clientes? Los clientes y los pagos se conservarán.")) void call("disconnect"); }}><Unlink className="h-4 w-4" />Desconectar clientes</Button>}</div>
   </section>;
 }
