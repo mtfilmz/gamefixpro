@@ -33,6 +33,9 @@ const Index = () => {
   const [statusRepair, setStatusRepair] = useState<Repair | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterDate, setFilterDate] = useState("");
+  const [filterYear, setFilterYear] = useState("");
+  const [filterMonth, setFilterMonth] = useState("");
+  const [filterDay, setFilterDay] = useState("");
   const [detailRepair, setDetailRepair] = useState<Repair | null>(null);
   const [deleteIds, setDeleteIds] = useState<string[]>([]);
   const requestDelete = (repair: Repair) => {
@@ -182,24 +185,69 @@ const Index = () => {
                   placeholder="ID, cliente, teléfono, consola, número de serie..."
                   className="w-full bg-input border border-border rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary text-base min-h-[44px]"
                 />
-                <div className="mt-3 flex items-center gap-2">
-                  <label className="text-xs text-muted-foreground font-bold uppercase tracking-wide whitespace-nowrap">
+                <div className="mt-3">
+                  <label className="text-xs text-muted-foreground font-bold uppercase tracking-wide block mb-2">
                     Filtrar por fecha
                   </label>
-                  <input
-                    type="date"
-                    value={filterDate}
-                    onChange={(e) => setFilterDate(e.target.value)}
-                    className="flex-1 bg-input border border-border rounded-lg px-3 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary text-sm min-h-[40px]"
-                  />
-                  {filterDate && (
-                    <button
-                      onClick={() => setFilterDate("")}
-                      className="text-xs text-muted-foreground hover:text-foreground px-2 py-1 rounded border border-border"
+                  <div className="flex items-center gap-2">
+                    {/* Día */}
+                    <select
+                      value={filterDay}
+                      onChange={(e) => {
+                        const d = e.target.value;
+                        setFilterDay(d);
+                        const y = filterYear || new Date().getFullYear().toString();
+                        const m = filterMonth || String(new Date().getMonth() + 1).padStart(2, "0");
+                        setFilterDate(d ? `${y}-${m}-${d.padStart(2, "0")}` : "");
+                      }}
+                      className="bg-input border border-border rounded-lg px-2 py-2 text-foreground text-sm min-h-[40px] flex-1"
                     >
-                      ✕ Limpiar
-                    </button>
-                  )}
+                      <option value="">Día</option>
+                      {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
+                        <option key={d} value={String(d).padStart(2, "0")}>{d}</option>
+                      ))}
+                    </select>
+                    {/* Mes */}
+                    <select
+                      value={filterMonth}
+                      onChange={(e) => {
+                        const m = e.target.value;
+                        setFilterMonth(m);
+                        const y = filterYear || new Date().getFullYear().toString();
+                        setFilterDate(filterDay && m ? `${y}-${m}-${filterDay}` : "");
+                      }}
+                      className="bg-input border border-border rounded-lg px-2 py-2 text-foreground text-sm min-h-[40px] flex-1"
+                    >
+                      <option value="">Mes</option>
+                      {["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"].map((name, i) => (
+                        <option key={i} value={String(i + 1).padStart(2, "0")}>{name}</option>
+                      ))}
+                    </select>
+                    {/* Año */}
+                    <select
+                      value={filterYear}
+                      onChange={(e) => {
+                        const y = e.target.value;
+                        setFilterYear(y);
+                        const m = filterMonth || String(new Date().getMonth() + 1).padStart(2, "0");
+                        setFilterDate(filterDay && y ? `${y}-${m}-${filterDay}` : "");
+                      }}
+                      className="bg-input border border-border rounded-lg px-2 py-2 text-foreground text-sm min-h-[40px] flex-1"
+                    >
+                      <option value="">Año</option>
+                      {[2024, 2025, 2026, 2027].map(y => (
+                        <option key={y} value={String(y)}>{y}</option>
+                      ))}
+                    </select>
+                    {filterDate && (
+                      <button
+                        onClick={() => { setFilterDate(""); setFilterDay(""); setFilterMonth(""); setFilterYear(""); }}
+                        className="text-xs text-muted-foreground hover:text-foreground px-2 py-2 rounded border border-border whitespace-nowrap min-h-[40px]"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {(searchQuery || filterDate) && (
                   <p className="text-xs text-muted-foreground mt-2">
