@@ -96,7 +96,14 @@ const MobileRepairCard = ({
       </div>
 
       {/* Date */}
-      <div className="text-xs text-muted-foreground">{repair.fecha}</div>
+      <div className="text-xs text-muted-foreground">
+        {(() => {
+          const raw = repair.createdAt || repair.fecha || "";
+          return raw
+            ? new Date(raw).toLocaleDateString("es-PR", { day: "2-digit", month: "short", year: "numeric" })
+            : "—";
+        })()}
+      </div>
 
       {/* Action buttons - large touch targets */}
       <div className="flex flex-wrap gap-2 pt-1">

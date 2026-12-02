@@ -3,7 +3,7 @@ import { Repair, EstadoReparacion } from "@/types/repair";
 import MobileRepairCard, { FinTrackDot, type FinTrackState } from "./MobileRepairCard";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Eye, Trash2 } from "lucide-react";
+import { Eye, Trash2, QrCode, RefreshCw, Pencil, ArrowUpDown } from "lucide-react";
 
 interface RepairTableProps {
   repairs: Repair[];
@@ -163,6 +163,7 @@ const RepairTable = ({
           <thead>
             <tr className="bg-accent">
               <th className="py-3 px-4 text-accent-foreground font-bold text-left">ID</th>
+              <th className="py-3 px-4 text-accent-foreground font-bold text-left">FECHA</th>
               <th className="py-3 px-4 text-accent-foreground font-bold text-left">CLIENTE</th>
               <th className="py-3 px-4 text-accent-foreground font-bold text-left">CONSOLA</th>
               <th className="py-3 px-4 text-accent-foreground font-bold text-left">PROBLEMA</th>
@@ -171,13 +172,21 @@ const RepairTable = ({
             </tr>
           </thead>
           <tbody>
-            {filtered.map((r, i) => (
+            {filtered.map((r, i) => {
+              const rawDate = r.createdAt || r.fecha || "";
+              const fechaDisplay = rawDate
+                ? new Date(rawDate).toLocaleDateString("es-PR", { day: "2-digit", month: "short", year: "numeric" })
+                : "—";
+              return (
               <tr key={r.id} className={`record-highlight ${i % 2 === 0 ? "bg-card" : "bg-muted/30"}`}>
                 <td className="py-3 px-4 text-foreground">
                   <span className="inline-flex items-center gap-2">
                     {r.id}
                     <FinTrackDot state={finTrack[r.id] ?? "none"} />
                   </span>
+                </td>
+                <td className="py-3 px-3 text-foreground whitespace-nowrap text-xs text-muted-foreground">
+                  {fechaDisplay}
                 </td>
                 <td className="py-3 px-4 text-foreground">
                   <Button
@@ -198,60 +207,83 @@ const RepairTable = ({
                   </span>
                 </td>
                 <td className="py-3 px-4 text-center">
-                  <div className="flex gap-2 justify-center flex-wrap">
+                  <div className="flex gap-1 justify-center items-center">
+                    {/* Ver detalles */}
                     <Button
                       variant="ghost"
                       size="icon"
                       title="Ver detalles"
                       aria-label={`Ver detalles ${r.id}`}
+                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
                       onClick={() => onDetails(r)}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
+                    {/* QR */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Código QR"
+                      aria-label={`QR ${r.id}`}
+                      className="h-8 w-8 text-primary hover:text-primary/80"
+                      onClick={() => onShowQR(r)}
+                    >
+                      <QrCode className="h-4 w-4" />
+                    </Button>
+                    {/* Cambiar estado */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Cambiar estado"
+                      aria-label={`Cambiar estado ${r.id}`}
+                      className="h-8 w-8 text-status-diagnostic hover:text-status-diagnostic/80"
+                      onClick={() => onUpdateStatus(r)}
+                    >
+                      <ArrowUpDown className="h-4 w-4" />
+                    </Button>
+                    {/* Editar */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Editar"
+                      aria-label={`Editar ${r.id}`}
+                      className="h-8 w-8 text-stat-completed hover:text-stat-completed/80"
+                      onClick={() => onEdit(r)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    {/* Eliminar */}
                     <Button
                       variant="ghost"
                       size="icon"
                       title="Eliminar registro"
                       aria-label={`Eliminar ${r.id}`}
-                      className="text-destructive"
+                      className="h-8 w-8 text-destructive hover:text-destructive/80"
                       onClick={() => onDelete(r)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
-                    <button
-                      onClick={() => onShowQR(r)}
-                      className="bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-md hover:opacity-80 transition-opacity"
-                    >
-                      QR
-                    </button>
-                    <button
-                      onClick={() => onUpdateStatus(r)}
-                      className="bg-status-diagnostic text-primary-foreground text-xs font-bold px-3 py-1 rounded-md hover:opacity-80 transition-opacity"
-                    >
-                      ESTADO
-                    </button>
-                    <button
-                      onClick={() => onEdit(r)}
-                      className="bg-stat-completed text-primary-foreground text-xs font-bold px-3 py-1 rounded-md hover:opacity-80 transition-opacity"
-                    >
-                      EDIT
-                    </button>
+                    {/* Reabrir — solo si ENTREGADO */}
                     {r.estado === "ENTREGADO" && (
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Reabrir caso"
+                        aria-label={`Reabrir ${r.id}`}
+                        className="h-8 w-8 text-status-pending hover:text-status-pending/80"
                         onClick={() => onReopen(r)}
-                        className="bg-status-pending text-primary-foreground text-xs font-bold px-3 py-1 rounded-md hover:opacity-80 transition-opacity"
-                        title="Crear nuevo caso para este equipo"
                       >
-                        REABRIR
-                      </button>
+                        <RefreshCw className="h-4 w-4" />
+                      </Button>
                     )}
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-muted-foreground">
+                <td colSpan={7} className="py-8 text-center text-muted-foreground">
                   No hay registros
                 </td>
               </tr>
